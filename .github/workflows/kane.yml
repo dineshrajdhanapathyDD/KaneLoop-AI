@@ -1,0 +1,59 @@
+name: Kane verification
+# Runs the real Kane CLI against the TaskFlow sample app through KaneLoop's own API.
+# It is skipped, not failed, when the TestMu AI secrets are not configured.
+# Add repository secrets LT_USERNAME and LT_ACCESS_KEY to enable it.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['taskflow/**']
+
+jobs:
+  kane:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LT_USERNAME: ${{ secrets.LT_USERNAME }}
+      LT_ACCESS_KEY: ${{ secrets.LT_ACCESS_KEY }}
+      KANE_CLI_USER_AGENT: kiro
+    steps:
+      - name: Check secrets
+        id: gate
+        run: |
+          if [ -z "$LT_USERNAME" ] || [ -z "$LT_ACCESS_KEY" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::LT_USERNAME / LT_ACCESS_KEY not set. Kane verification skipped."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          npm ci
+          npm install -g @testmuai/kane-cli
+          kane-cli login --username "$LT_USERNAME" --access-key "$LT_ACCESS_KEY"
+      - name: Start KaneLoop API and TaskFlow
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          nohup npm run start -w backend > api.log 2>&1 &
+          curl -sf --retry 60 --retry-delay 2 --retry-connrefused http://localhost:4000/api/health
+          curl -sf http://localhost:4100/ > /dev/null
+      - name: Verify with Kane
+        if: steps.gate.outputs.run == 'true'
+        run: node scripts/verify-with-kane.mjs
+      - name: Upload run output
+        if: always() && steps.gate.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kane-run
+          path: |
+            .kaneloop/
+            api.log
+          if-no-files-found: ignore
