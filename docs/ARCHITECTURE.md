@@ -62,8 +62,7 @@ kaneloop-ai/
 │   └── cost/                     Cost model + report from the DynamoDB calculator
 │
 ├── scripts/
-│   ├── verify-with-kane.ps1      Hook entry point (exit 0 ready, 1 blocked, 2 environment)
-│   ├── kaneloop-verify.mjs       Same loop without PowerShell
+│   ├── verify-with-kane.mjs      Hook entry point (exit 0 ready, 1 blocked, 2 environment)
 │   ├── mcp-call.mjs              Call any MCP tool from a terminal
 │   └── check-bedrock.mjs         Run the Bedrock analyzer on a recorded failure
 │

@@ -7,7 +7,7 @@ inclusion: always
 Follow `AGENTS.md` (official Kane CLI agent instructions) for every Kane command. In this repo the commands run through the KaneLoop API, which adds `--agent`, `--headless`, `--timeout`, `--max-steps`, `--url` and the `KANE_CLI_USER_AGENT=kiro` tag.
 
 ## Verify after changes
-After you change anything under `taskflow/`, call the MCP tool `kaneloop_verify` (find the project id with `kaneloop_status`). Or run `powershell -File scripts/verify-with-kane.ps1`.
+After you change anything under `taskflow/`, call the MCP tool `kaneloop_verify` (find the project id with `kaneloop_status`). Or run `node scripts/verify-with-kane.mjs`.
 
 ## Reading results
 | Status | Meaning | What you do |
@@ -30,4 +30,4 @@ After you change anything under `taskflow/`, call the MCP tool `kaneloop_verify`
 Application health, login, task creation, task completion, and a regression flow that ends with a page refresh and a persistence check.
 
 ## Hooks
-`.kiro/hooks/kaneloop-verification.json` runs `scripts/verify-with-kane.ps1` after TaskFlow files are saved. A hook cannot resume the agent or authorize edits. Its stderr (the failure report) reaches you as a hook error: read it, repair, report, verify again.
+`.kiro/hooks/kaneloop-verification.json` runs `scripts/verify-with-kane.mjs` after TaskFlow files are saved. A hook cannot resume the agent or authorize edits. Its stderr (the failure report) reaches you as a hook error: read it, repair, report, verify again.

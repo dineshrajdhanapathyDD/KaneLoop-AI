@@ -6,7 +6,7 @@
       "description": "After a TaskFlow source file is saved, run real Kane browser verification. On failure the report goes to the agent as hook stderr. The hook cannot edit code or resume the agent by itself.",
       "trigger": "PostFileSave",
       "matcher": "taskflow[\\\\/]public[\\\\/].*\\.(js|html|css)$",
-      "action": { "type": "command", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-with-kane.ps1" },
+      "action": { "type": "command", "command": "node scripts/verify-with-kane.mjs" },
       "timeout": 900
     },
     {

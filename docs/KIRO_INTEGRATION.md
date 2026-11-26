@@ -27,7 +27,7 @@ Add this to `.kiro/settings/mcp.json` (workspace) or `~/.kiro/settings/mcp.json`
 
 ## 3. The loop
 
-1. Kiro edits TaskFlow. The `PostFileSave` hook in `.kiro/hooks/kaneloop-verification.json` runs `scripts/verify-with-kane.ps1`.
+1. Kiro edits TaskFlow. The `PostFileSave` hook in `.kiro/hooks/kaneloop-verification.json` runs `scripts/verify-with-kane.mjs`.
 2. `kaneloop_verify` runs the mandatory flows through Kane in a real browser and returns status per flow.
 3. On FAIL the result includes `repair.instruction` (scenario, failed step, category, root cause, rules).
 4. Kiro fixes the source, calls `kaneloop_report_repair_applied`, then `kaneloop_verify` again.
@@ -47,7 +47,7 @@ Manual path: the dashboard Run Kane Test button, Analyzer page, and "I applied t
 
 ## Without MCP
 
-`node scripts/kaneloop-verify.mjs <projectId>` prints each result and repair instruction. Exit code 0 means READY TO SHIP, 1 means BLOCKED.
+`node scripts/verify-with-kane.mjs` prints each result and repair instruction. Exit code 0 means READY TO SHIP, 1 means BLOCKED.
 
 `node scripts/mcp-call.mjs <tool> key=value` calls any MCP tool from a terminal (used to test the server).
 
@@ -57,7 +57,7 @@ Manual path: the dashboard Run Kane Test button, Analyzer page, and "I applied t
 
 | Hook | Trigger | Action |
 |---|---|---|
-| verify TaskFlow after file save | `PostFileSave`, matcher on `taskflow/public/*.js\|html\|css` | Command: `scripts/verify-with-kane.ps1` (timeout 900 s) |
+| verify TaskFlow after file save | `PostFileSave`, matcher on `taskflow/public/*.js\|html\|css` | Command: `scripts/verify-with-kane.mjs` (timeout 900 s) |
 | verify after spec task | `PostTaskExecution` | Agent prompt: call `kaneloop_verify` if `taskflow/` changed |
 
 How results reach Kiro (per Kiro docs): exit 0 sends stdout to the agent as context; any other exit code sends stderr to the agent as a hook error. The script exits 0 for READY TO SHIP, 1 for a Kane FAIL (stderr holds the repair instruction), 2 for an environment problem.

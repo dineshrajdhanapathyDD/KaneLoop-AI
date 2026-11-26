@@ -10,7 +10,7 @@ KaneLoop AI closes the loop between a coding agent and Kane CLI: build, test in 
 - `backend/` Express + TypeScript API. Kane integration is in `backend/src/services/kane/`. MCP server in `backend/src/mcp/server.ts`.
 - `frontend/` React + Vite + Tailwind dashboard (port 5173).
 - `taskflow/` sample app under test (port 4100). The controlled demo bug exists only here, between the `<create-task>` markers in `taskflow/public/app.js`.
-- `scripts/verify-with-kane.ps1` hook entry point. `scripts/mcp-call.mjs` calls an MCP tool from a terminal.
+- `scripts/verify-with-kane.mjs` hook entry point (cross-platform Node). `scripts/mcp-call.mjs` calls an MCP tool from a terminal.
 
 ## Hard rules
 - Never introduce bugs into the KaneLoop dashboard or backend. Only `taskflow/` may carry the demo bug.
