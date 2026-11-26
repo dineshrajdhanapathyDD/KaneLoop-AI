@@ -1,11 +1,14 @@
 // Records a screen video of the real KaneLoop loop in the dashboard with Playwright.
 // Needs: npm run dev running, Kane signed in, and Playwright (not a project dependency):
 //   npm install --no-save playwright && npx playwright install chromium
-// Output: docs/video/kaneloop-demo.webm
+// Voice: Amazon Polly via the AWS CLI (your configured credentials). Muxing uses ffmpeg-static:
+//   npm install --no-save playwright ffmpeg-static
+// Output: docs/video/kaneloop-demo.webm (silent) and docs/video/kaneloop-demo-voiced.mp4 (with voice)
 //
 // Honesty: every Kane run in the video is real (TestMu AI Kane CLI in Chrome). The code fix is applied by this
 // script, standing in for Kiro, and the video says so in a caption. KaneLoop itself never edits code.
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -57,11 +60,33 @@ const count = async () => (await api('GET', '/api/executions')).filter((e) => e.
 // --- browser ---
 fs.rmSync(tmpDir, { recursive: true, force: true });
 fs.mkdirSync(tmpDir, { recursive: true });
+const ffmpegPath = (await import('ffmpeg-static').catch(() => ({}))).default;
+const voiceOn = Boolean(ffmpegPath) && fs.existsSync(ffmpegPath) && process.env.NO_VOICE !== '1';
+const narration = [];
+let speechFreeAt = 0;
+let t0 = 0;
+// Amazon Polly (neural) through the AWS CLI. PCM 16 kHz mono, so duration = bytes / 32000. Cost is a fraction of a cent per run.
+const synth = (text, file) => {
+  execFileSync('aws', ['polly', 'synthesize-speech', '--engine', 'neural', '--voice-id', process.env.POLLY_VOICE ?? 'Matthew',
+    '--output-format', 'pcm', '--sample-rate', '16000', '--region', process.env.AWS_REGION ?? 'us-east-1', '--text', text, file], { stdio: 'ignore' });
+  return fs.statSync(file).size / 32000;
+};
 const browser = await chromium.launch({ headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: tmpDir, size: { width: 1280, height: 720 } } });
 const page = await ctx.newPage();
+t0 = Date.now();
 
-const caption = async (text) => {
+const caption = async (text, speech) => {
+  if (voiceOn) {
+    const wait = speechFreeAt - (Date.now() - t0);
+    if (wait > 0) await sleep(wait);
+    const file = path.join(tmpDir, `n${narration.length}.pcm`);
+    const spoken = (speech ?? text).replace(/\s*\(execution [^)]*\)/g, '').replace(/exe_[a-f0-9]+/g, '');
+    const dur = synth(spoken, file);
+    const at = Date.now() - t0;
+    narration.push({ file, at });
+    speechFreeAt = at + dur * 1000 + 400;
+  }
   await page.evaluate((t) => {
     let el = document.getElementById('kl-caption');
     if (!el) {
@@ -141,6 +166,7 @@ try {
   await sleep(7000);
   console.log(`first=${first.status} failed=${failed.status} retest=${retest.status}`);
 } finally {
+  if (voiceOn) await sleep(Math.max(0, speechFreeAt - (Date.now() - t0)));
   const video = page.video();
   await ctx.close();
   await browser.close();
@@ -148,6 +174,15 @@ try {
   fs.mkdirSync(outDir, { recursive: true });
   const dest = path.join(outDir, 'kaneloop-demo.webm');
   fs.copyFileSync(src, dest);
+  if (voiceOn && narration.length) {
+    fs.writeFileSync(path.join(tmpDir, 'narration.json'), JSON.stringify(narration));
+    const inputs = narration.flatMap((n) => ['-f', 's16le', '-ar', '16000', '-ac', '1', '-i', n.file]);
+    const delays = narration.map((n, i) => `[${i + 1}:a]adelay=${n.at}|${n.at}[a${i}]`).join(';');
+    const mix = narration.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${narration.length}:normalize=0[aout]`;
+    const mp4 = path.join(outDir, 'kaneloop-demo-voiced.mp4');
+    execFileSync(ffmpegPath, ['-y', '-i', dest, ...inputs, '-filter_complex', `${delays};${mix}`, '-map', '0:v', '-map', '[aout]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', mp4], { stdio: 'inherit' });
+    console.log(`Voiced video: ${mp4}`);
+  }
   fs.rmSync(tmpDir, { recursive: true, force: true });
   try { (await import(pathToFileURL(path.join(root, 'taskflow', 'demo', 'bug.mjs')).href)).reset(); } catch { /* already clean */ }
   console.log(`Video: ${dest}`);
