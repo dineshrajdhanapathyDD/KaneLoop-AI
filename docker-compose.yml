@@ -12,6 +12,7 @@ services:
     ports: ["4000:4000", "4100:4100"]
     environment:
       PORT: "4000"
+      TASKFLOW_HOST: 0.0.0.0   # lets you open TaskFlow from the host; the cloud deployment keeps it private
       CORS_ORIGIN: http://localhost:5173
       LT_USERNAME: ${LT_USERNAME:-}
       LT_ACCESS_KEY: ${LT_ACCESS_KEY:-}

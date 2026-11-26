@@ -2,16 +2,18 @@
 #
 #   docker build -t kaneloop .                          dashboard + API + TaskFlow (no browser: Kane runs report NOT_RUN)
 #   docker build -t kaneloop-kane --build-arg WITH_KANE=true .
-#                                                       adds Google Chrome and Kane CLI so real runs work in the container.
+#                                                       adds Google Chrome + Kane CLI so REAL test runs work in the container.
 #                                                       Pass LT_USERNAME and LT_ACCESS_KEY at run time (never bake them in).
+#
+# Runs as the non-root "node" user: Chrome will not start as root without disabling its sandbox.
 FROM node:22-slim
 ARG WITH_KANE=false
 WORKDIR /app
 
-COPY package.json ./
+COPY package.json package-lock.json ./
 COPY backend/package.json backend/
 COPY frontend/package.json frontend/
-RUN npm install --no-audit --no-fund
+RUN npm ci --workspace=backend --workspace=frontend --include-workspace-root --no-audit --no-fund
 
 # Chrome + Kane CLI, only when asked. Install steps follow the Kane CI docs (Chrome on PATH, npm global install).
 RUN if [ "$WITH_KANE" = "true" ]; then \
@@ -24,13 +26,15 @@ RUN if [ "$WITH_KANE" = "true" ]; then \
     fi
 
 COPY . .
-RUN npm run build -w frontend
+RUN npm run build -w frontend && mkdir -p /data && chown -R node:node /app /data
 
 ENV NODE_ENV=production \
     DATA_DIR=/data \
     KANE_HEADLESS=true \
-    AUTOSTART_TASKFLOW=true \
-    TASKFLOW_HOST=0.0.0.0
+    KANE_CLI_CHROME_PATH=/usr/bin/google-chrome-stable \
+    SERVE_DASHBOARD=true \
+    AUTOSTART_TASKFLOW=true
+USER node
 VOLUME ["/data"]
-EXPOSE 4000 4100 5173
+EXPOSE 4000 4100
 CMD ["npm", "run", "start", "-w", "backend"]

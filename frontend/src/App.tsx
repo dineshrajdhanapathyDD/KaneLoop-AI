@@ -62,7 +62,8 @@ export default function App() {
     if (!activeProjectId) return notify('Create or select a project first.', 'error');
     try {
       notify('Kane run started in a real browser. Results appear below as steps complete.', 'ok');
-      void api('POST', `/api/projects/${activeProjectId}/verify`, { trigger: 'dashboard', flowIds }).catch((e: Error) => notify(e.message, 'error'));
+      // ?async=true: the server starts the run and answers at once, so a multi-minute run is not cut off by a proxy or CDN timeout.
+      void api('POST', `/api/projects/${activeProjectId}/verify?async=true`, { trigger: 'dashboard', flowIds }).catch((e: Error) => notify(e.message, 'error'));
       setTimeout(() => go('executions'), 400);
     } catch (e) {
       notify((e as Error).message, 'error');
@@ -104,9 +105,11 @@ export default function App() {
                 {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </div>
+            <div className="flex items-center gap-2">
             <Button variant="primary" onClick={() => void runKane()} disabled={!activeProjectId || isRunning}>
               <Play className="h-4 w-4" /> {isRunning ? 'Kane is running...' : 'Run Kane Test'}
             </Button>
+            </div>
           </header>
           <main className="mx-auto max-w-6xl p-6">
             <AnimatePresence mode="wait">

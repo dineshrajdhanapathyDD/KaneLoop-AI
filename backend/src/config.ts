@@ -1,9 +1,32 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const REPO_ROOT = path.resolve(here, '..', '..');
+
+/**
+ * The repository (or image) root: the nearest parent whose package.json declares the workspaces.
+ * Walking up keeps this correct both when run from backend/src (tsx) and from compiled backend/dist/backend/src.
+ */
+function findRoot(from: string): string {
+  if (process.env.KANELOOP_ROOT) return path.resolve(process.env.KANELOOP_ROOT);
+  let dir = from;
+  for (let i = 0; i < 8; i++) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')) as { workspaces?: unknown };
+      if (pkg.workspaces) return dir;
+    } catch {
+      /* no package.json here, keep climbing */
+    }
+    const up = path.dirname(dir);
+    if (up === dir) break;
+    dir = up;
+  }
+  return path.resolve(from, '..', '..');
+}
+
+export const REPO_ROOT = findRoot(here);
 dotenv.config({ path: path.join(REPO_ROOT, '.env') });
 
 const int = (v: string | undefined, d: number) => {
@@ -12,10 +35,16 @@ const int = (v: string | undefined, d: number) => {
 };
 const list = (v: string | undefined, sep: RegExp) =>
   (v ?? '').split(sep).map((s) => s.trim()).filter(Boolean);
+const origin = (o: string) => o.replace(/\/+$/, '');
+
+const nodeEnv = process.env.NODE_ENV ?? 'development';
 
 export const config = {
+  nodeEnv,
+  isProduction: nodeEnv === 'production',
   port: int(process.env.PORT, 4000),
-  corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+  /** Approved browser origins (the deployed dashboard). CORS_ORIGINS is a comma-separated list; CORS_ORIGIN is the older single value. */
+  corsOrigins: list(process.env.CORS_ORIGINS ?? process.env.CORS_ORIGIN ?? 'http://localhost:5173', /[,;]/).map(origin),
   dataDir: path.resolve(REPO_ROOT, process.env.DATA_DIR ?? './backend/data'),
   taskflowPort: int(process.env.TASKFLOW_PORT, 4100),
   taskflowDir: path.join(REPO_ROOT, 'taskflow'),

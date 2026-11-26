@@ -3,7 +3,7 @@ import path from 'node:path';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { ZodError, z } from 'zod';
-import { config } from './config.js';
+import { REPO_ROOT, config } from './config.js';
 import { HttpError } from './http.js';
 import { COL, getStore } from './db/store.js';
 import { backfillMirror, mirrorEnabled, readHistory } from './services/aws/mirror.js';
@@ -11,7 +11,9 @@ import { runVerification } from './services/loop.js';
 import { abandonRepair, analyzeExecution, createRepairInstruction, listRepairs, markRepairApplied } from './services/repair.js';
 import { ensureDemoProject, injectBug, resetDemo, startTaskflow, taskflowStatus } from './services/taskflow.js';
 import { verifyProject } from './services/verification.js';
-import { evidenceDir, getKaneStatus, startExecution } from './services/kane/kane.service.js';
+import { buildOverview } from './services/overview.js';
+import { redact } from './services/kane/kane.config.js';
+import { evidenceDir, getKaneStatus, isProjectBusy, startExecution } from './services/kane/kane.service.js';
 import {
   createFlow, createProject, getExecution, getFlow, getProject, listExecutions, listFlows, listProjects,
 } from './services/projects.js';
@@ -37,7 +39,8 @@ const executeSchema = z.object({ flowId: z.string().min(1) });
 
 export function buildApp() {
   const app = express();
-  app.use(cors({ origin: config.corsOrigin }));
+  // CORS: the dashboard origin(s) from CORS_ORIGINS (default http://localhost:5173). Same-origin and non-browser callers are unaffected.
+  app.use(cors({ origin: config.corsOrigins }));
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, time: new Date().toISOString() }));
@@ -88,26 +91,18 @@ export function buildApp() {
       trigger: z.enum(['dashboard', 'kiro-mcp', 'cli']).default('cli'),
       flowIds: z.array(z.string()).max(20).optional(),
     }).parse(req.body ?? {});
+    // async: start the run and return at once. A real run takes minutes, longer than a CDN or proxy will hold a request.
+    if (req.query.async === 'true') {
+      if (isProjectBusy(req.params.id)) throw new HttpError(409, 'A Kane run is already in progress for this project.');
+      const targets = listFlows(req.params.id).filter((f) => (body.flowIds?.length ? body.flowIds.includes(f.id) : f.mandatory));
+      if (targets.length === 0) throw new HttpError(400, 'No matching flows to run.');
+      void runVerification(req.params.id, body.trigger, body.flowIds).catch((e: Error) => getStore().audit('api', 'verify.async_failed', { projectId: req.params.id, error: e.message }));
+      return void res.status(202).json({ started: true, flows: targets.length });
+    }
     res.json(await runVerification(req.params.id, body.trigger, body.flowIds));
   }));
 
-  app.get('/api/overview', wrap((_req, res) => {
-    const ex = listExecutions();
-    const count = (s: string) => ex.filter((e) => e.status === s).length;
-    const decided = count('PASS') + count('FAIL');
-    const projects = listProjects();
-    res.json({
-      projects: projects.length,
-      executions: ex.length,
-      passed: count('PASS'),
-      failed: count('FAIL'),
-      errors: count('ERROR') + count('NOT_RUN'),
-      successRate: decided ? Math.round((count('PASS') / decided) * 100) : null,
-      repairAttempts: listRepairs().length,
-      verification: projects.map((p) => ({ projectId: p.id, name: p.name, status: verifyProject(p.id).status })),
-      latest: ex.slice(0, 8).map(({ rawStdout: _o, rawStderr: _e, ...r }) => r),
-    });
-  }));
+  app.get('/api/overview', wrap((_req, res) => void res.json(buildOverview())));
   app.get('/api/mirror/status', wrap((_req, res) => void res.json({ enabled: mirrorEnabled(), bucket: config.evidenceBucket || null, table: config.historyTable || null, region: config.awsRegion })));
   app.get('/api/mirror/history', wrap(async (req, res) => {
     const projectId = z.string().min(1).parse(req.query.projectId);
@@ -136,11 +131,24 @@ export function buildApp() {
     res.sendFile(p);
   }));
 
+  // Unknown API paths are a JSON 404, never the dashboard page.
+  app.use('/api', (_req, res) => void res.status(404).json({ error: 'Not found' }));
+
+  // Hosted mode: serve the built dashboard from the same origin as the API (one URL, no CORS, cookies just work).
+  const dist = path.join(REPO_ROOT, 'frontend', 'dist');
+  if (process.env.SERVE_DASHBOARD === 'true' && fs.existsSync(path.join(dist, 'index.html'))) {
+    app.use(express.static(dist, { index: 'index.html', maxAge: '1h' }));
+  }
+
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof ZodError)
       return void res.status(400).json({ error: 'Validation failed', details: err.issues.map((i) => `${i.path.join('.')}: ${i.message}`) });
     if (err instanceof HttpError) return void res.status(err.status).json({ error: err.message });
-    console.error(err);
+    const e = err as { type?: string; status?: number; message?: string; stack?: string };
+    if (e.type === 'entity.parse.failed') return void res.status(400).json({ error: 'Request body is not valid JSON' });
+    if (e.type === 'entity.too.large') return void res.status(413).json({ error: 'Request body too large' });
+    // Log for operators with secrets scrubbed; never send details or a stack trace to the client.
+    console.error(redact(config.isProduction ? (e.message ?? 'error') : (e.stack ?? e.message ?? 'error')));
     res.status(500).json({ error: 'Internal server error' });
   });
   return app;

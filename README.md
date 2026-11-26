@@ -124,7 +124,7 @@ Add this to `.kiro/settings/mcp.json` (workspace) or `~/.kiro/settings/mcp.json`
 ## Tests
 
 ```bash
-npm test            # backend (31) + frontend (10): parser, PASS/FAIL classification, input guards, ship gate, repair cap, AWS mirror, dashboard state logic
+npm test            # backend (41) + frontend (10): parser, PASS/FAIL classification, input guards, ship gate, repair cap, AWS mirror, dashboard state logic
 npm run typecheck
 npm run build
 cd infra && npm install && npx vitest run   # CDK stack assertions (6)

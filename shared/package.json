@@ -1,0 +1,6 @@
+{
+  "name": "kaneloop-shared",
+  "private": true,
+  "type": "module",
+  "description": "Types shared by backend and frontend. This file makes the compiler emit ES modules for this folder."
+}

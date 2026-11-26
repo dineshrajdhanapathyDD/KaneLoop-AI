@@ -62,6 +62,8 @@ export interface TestExecution {
   screenshots: string[];
   /** Redacted command line, for the audit trail. */
   command: string;
+  /** Set only in the static snapshot: what was left out of this copy of a real execution. */
+  snapshotNote?: string;
   /** Where the AWS mirror put the raw logs and evidence. Absent when the mirror is off. Never part of the verdict. */
   mirror?: { status: 'SYNCED' | 'FAILED'; bucket?: string; prefix?: string; table?: string; error?: string; at: string };
   /** 1 for the first run of a flow, 2+ for retests after a repair. */

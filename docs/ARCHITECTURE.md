@@ -37,7 +37,7 @@ kaneloop-ai/
 │       │   ├── taskflow.ts       Start / inject bug / reset for the sample app
 │       │   └── aws/mirror.ts     Optional S3 + DynamoDB mirror (best effort)
 │       ├── mcp/server.ts         MCP server (stdio) for Kiro
-│       └── tests/                31 tests: parser, gate, analyzer, mirror
+│       └── tests/                41 tests: parser, gate, analyzer, mirror, API errors and CORS
 │
 ├── frontend/                     React + Vite + Tailwind dashboard (:5173)
 │   └── src/
