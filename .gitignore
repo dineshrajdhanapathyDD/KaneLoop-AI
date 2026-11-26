@@ -29,3 +29,6 @@ Thumbs.db
 
 # Machine-specific; created by npm run setup:kiro
 .kiro/settings/mcp.json
+
+# Recorded demo video (upload to YouTube, do not commit)
+docs/video/
