@@ -4,13 +4,13 @@ import { ensureDemoProject, startTaskflow } from './services/taskflow.js';
 
 const server = buildApp().listen(config.port, '0.0.0.0', () => {
   console.log(`KaneLoop API listening on 0.0.0.0:${config.port} (${config.nodeEnv})`);
-  // Container use: start the bundled TaskFlow app too, since it shares this process's filesystem.
-  if (process.env.AUTOSTART_TASKFLOW === 'true') {
+  // Start the bundled TaskFlow app and seed the demo project, so one command gives a ready demo. Set either to 'false' to opt out.
+  if (process.env.AUTOSTART_TASKFLOW !== 'false') {
     void startTaskflow()
       .then(async (s) => {
         console.log(`TaskFlow ${s.running ? 'running' : 'NOT running'} at ${s.url}`);
         // A fresh hosted server should open with the demo project and its 5 flows ready, not an empty screen.
-        if (process.env.SEED_DEMO === 'true') {
+        if (process.env.SEED_DEMO !== 'false') {
           const d = await ensureDemoProject();
           console.log(`Demo project ready: ${d.project.name} with ${d.flows.length} flows`);
         }

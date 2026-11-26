@@ -13,7 +13,8 @@
     "build": "npm run build -w frontend",
     "taskflow": "node taskflow/server.mjs",
     "setup:kiro": "node scripts/setup-kiro.mjs",
-    "verify": "node scripts/verify-with-kane.mjs"
+    "verify": "node scripts/verify-with-kane.mjs",
+    "demo:reset": "node scripts/demo-reset.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

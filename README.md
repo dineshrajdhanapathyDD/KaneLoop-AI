@@ -61,11 +61,23 @@ Never put your access key in chat, commits or screenshots. The CLI stores it in 
 ## Run
 
 ```bash
-npm run taskflow    # terminal 1: sample app on http://localhost:4100
-npm run dev         # terminal 2: API :4000 and dashboard :5173
+npm run dev    # API :4000, dashboard :5173, and the TaskFlow sample app :4100 (started and seeded by the API)
 ```
 
-Open http://localhost:5173, go to **Projects**, press **One-click TaskFlow demo**, then **Run Kane Test**.
+Open http://localhost:5173. The "TaskFlow demo" project and its 5 flows already exist. Press **Run Kane Test**.
+Set `AUTOSTART_TASKFLOW=false` or `SEED_DEMO=false` to opt out.
+
+## Judge quick start
+
+```bash
+npm install && npm install -g @testmuai/kane-cli
+kane-cli login --oauth     # needs Chrome and a TestMu AI account
+npm run dev                # leave running
+npm run setup:kiro         # writes .kiro/settings/mcp.json for this machine; then reconnect MCP servers in Kiro
+npm run verify             # real Kane run of the 5 TaskFlow flows, no Kiro needed (exit 0 ready, 1 blocked, 2 environment)
+```
+
+Replay the planted-bug loop with [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Reset between takes with `npm run demo:reset`.
 
 ## Kiro closed loop
 
@@ -74,11 +86,10 @@ Kiro reaches Kane through the `kaneloop` MCP server (`backend/src/mcp/server.ts`
 | Piece | File | Role |
 |---|---|---|
 | MCP server | `backend/src/mcp/server.ts` | `kaneloop_verify`, `kaneloop_repair_report`, `kaneloop_report_repair_applied`, `kaneloop_verification`, `kaneloop_status` |
-| Hook | `.kiro/hooks/kaneloop-verification.json` | `PostFileSave` runs `scripts/verify-with-kane.ps1`; `PostTaskExecution` asks the agent to verify |
+| Hook | `.kiro/hooks/kaneloop-verification.json` | `PostFileSave` runs `scripts/verify-with-kane.mjs`; `PostTaskExecution` asks the agent to verify |
 | Steering | `.kiro/steering/kaneloop-product.md`, `kaneloop-testing.md` | Product rules and the repair protocol (no "verified" without a fresh PASS, 3-attempt limit) |
 | Agent instructions | `AGENTS.md` | Official Kane CLI instructions for coding agents |
-| Script | `scripts/verify-with-kane.ps1` | Checks API, Kane, app; runs real Kane; saves raw output; exit 0 ready, 1 blocked (report on stderr), 2 environment |
-| CLI fallback | `scripts/kaneloop-verify.mjs` | Same loop without PowerShell |
+| Script | `scripts/verify-with-kane.mjs` | Checks API, Kane, app; runs real Kane; saves raw output; exit 0 ready, 1 blocked (report on stderr), 2 environment |
 
 The repair attempt limit is `MAX_REPAIR_ATTEMPTS` (default 3, per flow).
 
