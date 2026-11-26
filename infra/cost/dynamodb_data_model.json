@@ -1,0 +1,59 @@
+{
+  "tables": [
+    {
+      "table_name": "kaneloop-demo-history",
+      "table_class": "STANDARD",
+      "key_schema": { "partition_key": "projectId", "sort_key": "recordKey" },
+      "entities": [
+        {
+          "entity_name": "HistoryRecord",
+          "estimated_item_size_bytes": 1500,
+          "estimated_item_count": 12000,
+          "attributes": [
+            { "name": "projectId", "type": "S" },
+            { "name": "recordKey", "type": "S" },
+            { "name": "status", "type": "S" },
+            { "name": "failureReason", "type": "S" },
+            { "name": "summary", "type": "S" }
+          ]
+        }
+      ],
+      "gsis": []
+    }
+  ],
+  "access_patterns": [
+    {
+      "pattern_id": "W1",
+      "description": "Mirror one finished Kane execution (PutItem)",
+      "operation": "PutItem",
+      "table": "kaneloop-demo-history",
+      "peak_rps": 0.02,
+      "avg_rps": 0.0004,
+      "estimated_item_size_bytes": 1500,
+      "write_action": "create",
+      "retention_days": 365
+    },
+    {
+      "pattern_id": "W2",
+      "description": "Mirror a repair attempt state change (PutItem)",
+      "operation": "PutItem",
+      "table": "kaneloop-demo-history",
+      "peak_rps": 0.01,
+      "avg_rps": 0.0001,
+      "estimated_item_size_bytes": 500,
+      "write_action": "create",
+      "retention_days": 365
+    },
+    {
+      "pattern_id": "R1",
+      "description": "Dashboard Settings page: newest 8 history items for one project (Query, one partition)",
+      "operation": "Query",
+      "table": "kaneloop-demo-history",
+      "peak_rps": 0.1,
+      "avg_rps": 0.01,
+      "estimated_item_size_bytes": 1500,
+      "items_per_request": 8,
+      "consistency": "eventual"
+    }
+  ]
+}

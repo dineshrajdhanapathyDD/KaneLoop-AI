@@ -1,0 +1,27 @@
+[
+  {
+    "name": "1. Application health",
+    "instruction": "Verify that the TaskFlow homepage loads successfully. Verify that the application title TaskFlow is visible. Verify that the login form with Username and Password fields and a Login button is visible.",
+    "mandatory": true
+  },
+  {
+    "name": "2. Login flow",
+    "instruction": "Enter the username demo and the password demo1234 and click the Login button. Verify that the Dashboard heading is visible. Verify that the text Signed in as demo is displayed.",
+    "mandatory": true
+  },
+  {
+    "name": "3. Task creation",
+    "instruction": "Log in with username demo and password demo1234. In the Create Task form, enter the task title \"Complete AWS Project\" in the New task title field and the description \"Finish the hackathon submission\" in the Task description field, then click Add Task. Verify that \"Complete AWS Project\" appears in the Task List.",
+    "mandatory": true
+  },
+  {
+    "name": "4. Task completion",
+    "instruction": "Log in with username demo and password demo1234. Create a task titled \"Complete AWS Project\" with the Add Task button. Mark the task \"Complete AWS Project\" as completed using its checkbox. Verify that its status badge shows Completed.",
+    "mandatory": true
+  },
+  {
+    "name": "5. Regression with persistence",
+    "instruction": "Log in with username demo and password demo1234. Verify that the Dashboard heading is visible. Create a task titled \"Regression task\" with the Add Task button. Verify that \"Regression task\" appears in the Task List. Mark it as completed and verify its status badge shows Completed. Refresh the page. Verify that \"Regression task\" is still in the Task List with the status Completed.",
+    "mandatory": true
+  }
+]

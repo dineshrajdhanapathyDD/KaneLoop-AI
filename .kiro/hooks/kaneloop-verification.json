@@ -1,0 +1,22 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "KaneLoop: verify TaskFlow after file save",
+      "description": "After a TaskFlow source file is saved, run real Kane browser verification. On failure the report goes to the agent as hook stderr. The hook cannot edit code or resume the agent by itself.",
+      "trigger": "PostFileSave",
+      "matcher": "taskflow[\\\\/]public[\\\\/].*\\.(js|html|css)$",
+      "action": { "type": "command", "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-with-kane.ps1" },
+      "timeout": 900
+    },
+    {
+      "name": "KaneLoop: verify after spec task",
+      "description": "After a spec task completes, ask the agent to run Kane verification through the kaneloop MCP server.",
+      "trigger": "PostTaskExecution",
+      "action": {
+        "type": "agent",
+        "prompt": "If this task changed files under taskflow/, call kaneloop_status to find the TaskFlow project id and then kaneloop_verify. Follow .kiro/steering/kaneloop-testing.md. Report PASS only when Kane returned PASS for a fresh execution, and quote the execution id."
+      }
+    }
+  ]
+}

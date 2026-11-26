@@ -1,0 +1,23 @@
+version: 1
+# Builds only the dashboard (frontend/). The API, Kane CLI and Chrome do NOT run on Amplify.
+# Build runs from the repo root because the dashboard imports shared types from ../shared.
+applications:
+  - appRoot: frontend
+    frontend:
+      buildPath: /
+      phases:
+        preBuild:
+          commands:
+            # Installs only the frontend workspace plus the root, so backend dependencies (AWS SDK, SQLite code) are skipped.
+            - npm ci --workspace=frontend --include-workspace-root
+        build:
+          commands:
+            # Runs `tsc --noEmit && vite build`. A type error fails the deploy.
+            - npm run build --workspace=frontend
+      artifacts:
+        baseDirectory: frontend/dist
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*

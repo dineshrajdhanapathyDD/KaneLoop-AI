@@ -1,0 +1,28 @@
+# dependencies and build output
+node_modules/
+dist/
+cdk.out/
+
+# local config and secrets (never commit)
+.env
+.env.*
+!.env.example
+
+# local data, logs and run artifacts
+backend/data/
+*.sqlite
+*.bak
+*.log
+.testmuai/
+*.evidence
+.kaneloop/
+.kaneloop-*
+.playwright-mcp/
+.worktrees/
+
+# deploy outputs: contain the AWS account id and resource names
+infra/outputs.json
+
+# OS / editor
+.DS_Store
+Thumbs.db

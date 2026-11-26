@@ -1,0 +1,37 @@
+# docker compose up --build                       dashboard http://localhost:5173, API :4000, TaskFlow :4100
+# WITH_KANE=true docker compose up --build        also installs Chrome + Kane CLI so real test runs work (large image)
+#
+# Without Kane in the image, runs are reported NOT_RUN with the reason. Nothing is ever faked.
+# Kane credentials come from your shell or a .env file (LT_USERNAME, LT_ACCESS_KEY). They are not baked into the image.
+services:
+  api:
+    build:
+      context: .
+      args:
+        WITH_KANE: ${WITH_KANE:-false}
+    ports: ["4000:4000", "4100:4100"]
+    environment:
+      PORT: "4000"
+      CORS_ORIGIN: http://localhost:5173
+      LT_USERNAME: ${LT_USERNAME:-}
+      LT_ACCESS_KEY: ${LT_ACCESS_KEY:-}
+      ANALYSIS_PROVIDER: ${ANALYSIS_PROVIDER:-heuristic}
+      EVIDENCE_S3_BUCKET: ${EVIDENCE_S3_BUCKET:-}
+      HISTORY_TABLE: ${HISTORY_TABLE:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+    volumes:
+      - kaneloop-data:/data
+      # Only needed for the AWS mirror or Bedrock analysis. Mounted read-only.
+      # - ${USERPROFILE:-~}/.aws:/root/.aws:ro
+  web:
+    build:
+      context: .
+      args:
+        WITH_KANE: "false"
+    command: ["npm", "run", "dev", "-w", "frontend", "--", "--host", "0.0.0.0"]
+    environment:
+      API_TARGET: http://api:4000
+    ports: ["5173:5173"]
+    depends_on: [api]
+volumes:
+  kaneloop-data:

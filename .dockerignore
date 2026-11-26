@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/cdk.out
+.git
+.env
+.kaneloop
+.kaneloop-*
+.testmuai
+.playwright-mcp
+backend/data
+docs/screenshots
+*.log
+*.bak
+infra

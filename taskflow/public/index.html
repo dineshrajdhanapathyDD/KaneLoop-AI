@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TaskFlow</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+
+    <main id="login-view" class="card">
+      <h1>TaskFlow</h1>
+      <h2>Login</h2>
+      <form id="login-form" novalidate>
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="off" />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="off" />
+        <button type="submit" id="login-button">Login</button>
+        <p id="login-error" class="error" role="alert" hidden></p>
+      </form>
+    </main>
+
+    <main id="dashboard-view" class="card wide" hidden>
+      <header>
+        <h1>Dashboard</h1>
+        <span id="welcome"></span>
+        <button id="logout-button" type="button">Logout</button>
+      </header>
+
+      <section aria-labelledby="create-heading">
+        <h2 id="create-heading">Create Task</h2>
+        <form id="task-form" novalidate>
+          <label for="task-title">New task title</label>
+          <input id="task-title" name="title" type="text" placeholder="New task title" autocomplete="off" />
+          <p id="title-error" class="error" role="alert" hidden></p>
+          <label for="task-description">Task description</label>
+          <textarea id="task-description" name="description" rows="2" placeholder="Task description (optional)"></textarea>
+          <button type="submit" id="add-task-button">Add Task</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="list-heading">
+        <h2 id="list-heading">Task List</h2>
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="Search tasks" aria-label="Search tasks" />
+          <select id="filter" aria-label="Filter tasks">
+            <option value="all">All</option>
+            <option value="active">Active</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <p id="task-count"></p>
+        <ul id="task-list"></ul>
+        <p id="empty-state" hidden>No tasks yet.</p>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

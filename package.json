@@ -1,0 +1,19 @@
+{
+  "name": "kaneloop-ai",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "KaneLoop AI - build, test with Kane CLI, fix, verify, ship.",
+  "workspaces": ["backend", "frontend"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test": "npm run test -w backend && npm run test -w frontend",
+    "build": "npm run build -w frontend",
+    "taskflow": "node taskflow/server.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
