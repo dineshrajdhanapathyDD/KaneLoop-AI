@@ -77,6 +77,8 @@ npm run setup:kiro         # writes .kiro/settings/mcp.json for this machine; th
 npm run verify             # real Kane run of the 5 TaskFlow flows, no Kiro needed (exit 0 ready, 1 blocked, 2 environment)
 ```
 
+Kane also tests KaneLoop's own dashboard: `curl -X POST localhost:4000/api/dogfood/project`, then `npm run verify -- --project <id>` (flows in `dogfood/flows.json`).
+
 Replay the planted-bug loop with [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Reset between takes with `npm run demo:reset`.
 
 ## Kiro closed loop

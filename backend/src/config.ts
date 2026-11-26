@@ -48,10 +48,13 @@ export const config = {
   dataDir: path.resolve(REPO_ROOT, process.env.DATA_DIR ?? './backend/data'),
   taskflowPort: int(process.env.TASKFLOW_PORT, 4100),
   taskflowDir: path.join(REPO_ROOT, 'taskflow'),
+  dogfoodDir: path.join(REPO_ROOT, 'dogfood'),
+  dashboardUrl: process.env.DASHBOARD_URL || 'http://localhost:5173',
   maxRepairAttempts: int(process.env.MAX_REPAIR_ATTEMPTS, 3),
   allowedHosts: ['localhost', '127.0.0.1', '::1', '[::1]', ...list(process.env.ALLOWED_TEST_HOSTS, /[,;]/)],
   approvedRoots: [
     path.join(REPO_ROOT, 'taskflow'),
+    path.join(REPO_ROOT, 'frontend'),
     path.join(REPO_ROOT, 'projects'),
     ...list(process.env.APPROVED_PROJECT_ROOTS, /;/).map((p) => path.resolve(p)),
   ],

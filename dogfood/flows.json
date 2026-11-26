@@ -1,0 +1,23 @@
+[
+  {
+    "name": "D1. Dashboard loads",
+    "instruction": "Verify that the page heading Overview is visible. Verify that a card titled Verification status is visible. Verify that a card titled Build, test, fix, ship is visible.",
+    "mandatory": true
+  },
+  {
+    "name": "D2. Navigation reaches every page",
+    "instruction": "In the left navigation click Projects and verify the Projects page heading is visible. Click Test Flows and verify the Test Flows page heading is visible. Click Executions and verify the Kane Execution Monitor page heading is visible. Click Repair History and verify the Repair History page heading is visible.",
+    "mandatory": true
+  },
+  {
+    "name": "D3. Executions page shows real Kane results",
+    "instruction": "In the left navigation click Executions. Verify that at least one execution row is listed with a status of PASS or FAIL.",
+    "mandatory": true
+  },
+  {
+    "name": "D4. Settings page shows Kane connection",
+    "instruction": "In the left navigation click Settings. Verify that the Settings page heading is visible and that Kane CLI information is displayed.",
+    "mandatory": false
+  }
+]
+

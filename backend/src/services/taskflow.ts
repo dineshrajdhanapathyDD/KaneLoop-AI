@@ -45,6 +45,19 @@ export async function ensureDemoProject() {
   return { project, flows: listFlows(project.id) };
 }
 
+/** Kane tests KaneLoop's own dashboard using the journeys in dogfood/flows.json. The dashboard must be reachable at DASHBOARD_URL. */
+export async function ensureDogfoodProject() {
+  const { createProject, createFlow, listProjects, listFlows } = await import('./projects.js');
+  const flows: { name: string; instruction: string; mandatory: boolean }[] = JSON.parse(
+    fs.readFileSync(path.join(config.dogfoodDir, 'flows.json'), 'utf8'),
+  );
+  let project = listProjects().find((p) => p.name === 'KaneLoop dashboard (dogfood)');
+  if (!project)
+    project = createProject({ name: 'KaneLoop dashboard (dogfood)', description: 'Kane tests the KaneLoop dashboard itself.', appUrl: config.dashboardUrl, projectDir: path.join(config.taskflowDir, '..', 'frontend') });
+  const have = new Set(listFlows(project.id).map((f) => f.name));
+  for (const f of flows) if (!have.has(f.name)) createFlow(project.id, f);
+  return { project, flows: listFlows(project.id) };
+}
 /** Controlled demo bug. Only edits taskflow/public/app.js between its markers. */
 export async function injectBug() {
   const { inject } = await bugModule();

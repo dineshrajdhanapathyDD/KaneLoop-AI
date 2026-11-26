@@ -9,7 +9,7 @@ import { COL, getStore } from './db/store.js';
 import { backfillMirror, mirrorEnabled, readHistory } from './services/aws/mirror.js';
 import { runVerification } from './services/loop.js';
 import { abandonRepair, analyzeExecution, createRepairInstruction, listRepairs, markRepairApplied } from './services/repair.js';
-import { ensureDemoProject, injectBug, resetDemo, startTaskflow, taskflowStatus } from './services/taskflow.js';
+import { ensureDemoProject, ensureDogfoodProject, injectBug, resetDemo, startTaskflow, taskflowStatus } from './services/taskflow.js';
 import { verifyProject } from './services/verification.js';
 import { buildOverview } from './services/overview.js';
 import { redact } from './services/kane/kane.config.js';
@@ -116,7 +116,8 @@ export function buildApp() {
 
   app.get('/api/taskflow', wrap(async (_req, res) => void res.json(await taskflowStatus())));
   app.post('/api/taskflow/project', wrap(async (_req, res) => void res.status(201).json(await ensureDemoProject())));
-  app.post('/api/taskflow/start', wrap(async (_req, res) => void res.json(await startTaskflow())));
+  app.post('/api/dogfood/project', wrap(async (_req, res) => void res.status(201).json(await ensureDogfoodProject())));
+app.post('/api/taskflow/start', wrap(async (_req, res) => void res.json(await startTaskflow())));
   app.post('/api/taskflow/inject-bug', wrap(async (_req, res) => void res.json(await injectBug())));
   app.post('/api/taskflow/reset', wrap(async (_req, res) => void res.json(await resetDemo())));
 
