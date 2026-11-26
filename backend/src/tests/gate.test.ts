@@ -75,6 +75,11 @@ describe('ship gate', () => {
     const { analysis } = await createRepairInstruction(f.id);
     expect(analysis.category).toBe('DATA_PERSISTENCE');
   });
+  it('classifies "did not add the task to the visible list" as DATA_PERSISTENCE', async () => {
+    const f = exec(pid, fid, 'FAIL', '2026-01-01T00:00:00Z', 'The app did not add the requested task to the visible task list after the user submitted the completed form.');
+    const { analysis } = await createRepairInstruction(f.id);
+    expect(analysis.category).toBe('DATA_PERSISTENCE');
+  });
   it('never blames application code for ERROR or NOT_RUN', async () => {
     const e = exec(pid, fid, 'NOT_RUN', '2026-01-01T00:00:00Z', 'Kane CLI installed but not signed in. Run kane-cli login.');
     const { analysis, repair } = await createRepairInstruction(e.id);

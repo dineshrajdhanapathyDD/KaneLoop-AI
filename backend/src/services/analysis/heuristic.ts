@@ -4,7 +4,7 @@ import { type AnalysisDraft, type AnalysisProvider, COMPONENT_HINT, extractFailu
 const RULES: { category: FailureCategory; test: RegExp; cause: string; hint: string }[] = [
   {
     category: 'DATA_PERSISTENCE',
-    test: /(still shows (zero|no)|(remains?|is|still) empty|not saving|not (being )?saved|does not (appear|persist|remain)|did not (appear|persist)|not persist|disappear|no .* entry|not (added|created)|missing from the list|zero tasks)/i,
+    test: /(still shows (zero|no)|(remains?|is|still) empty|not saving|not (being )?saved|does not (appear|persist|remain)|did not (appear|persist|add|create|save)|not persist|disappear|no .* entry|not (added|created)|missing from the list|zero tasks)/i,
     cause:
       'The action ran, but the new item is not visible or not kept. Typical causes: the item is not stored, is stored without a field the list filter relies on (for example an owner or user id), or the list does not read the updated data.',
     hint: 'Inspect the create handler and the list query/filter. Make sure the saved record has every field the list filter needs, and that it is stored where the list reads from.',

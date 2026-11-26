@@ -26,7 +26,7 @@ RUN if [ "$WITH_KANE" = "true" ]; then \
     fi
 
 COPY . .
-RUN npm run build -w frontend && mkdir -p /data && chown -R node:node /app /data
+RUN npm run build -w frontend && npm run build -w backend && mkdir -p /data && chown -R node:node /app /data
 
 ENV NODE_ENV=production \
     DATA_DIR=/data \
@@ -37,4 +37,5 @@ ENV NODE_ENV=production \
 USER node
 VOLUME ["/data"]
 EXPOSE 4000 4100
-CMD ["npm", "run", "start", "-w", "backend"]
+# Compiled entry point (backend/dist), not tsx.
+CMD ["npm", "run", "start:prod", "-w", "backend"]
