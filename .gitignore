@@ -26,3 +26,6 @@ infra/outputs.json
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# Machine-specific; created by npm run setup:kiro
+.kiro/settings/mcp.json
